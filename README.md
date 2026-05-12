@@ -31,3 +31,4 @@ The app serves `index.html` and the scraper endpoint from the same web service:
 ```text
 /api/recommendation-agent
 ```
+# promptproof
