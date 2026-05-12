@@ -1,0 +1,1752 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PromptProof Studio</title>
+    <meta
+      name="description"
+      content="Create branded fake ChatGPT-style Q&A mockups for ads and gags."
+    />
+    <style>
+      :root {
+        --bg: #5f6062;
+        --ink: #202124;
+        --muted: #667085;
+        --line: #d7d9dd;
+        --panel: #ffffff;
+        --panel-2: #f8fafc;
+        --green: #10a37f;
+        --green-dark: #08745b;
+        --blue: #2f6fed;
+        --orange: #d97706;
+        --shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        color: var(--ink);
+        background: var(--bg);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        overflow: hidden;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .app {
+        height: 100vh;
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 304px minmax(632px, 1fr) 304px;
+        gap: 0;
+        padding: 0;
+        background: #606163;
+      }
+
+      .sidebar,
+      .controls-panel {
+        min-height: 100vh;
+        max-height: 100vh;
+        padding: 14px;
+        background: #fbfbfb;
+        border: 1px solid #d8d8d8;
+        overflow: auto;
+      }
+
+      .sidebar {
+        grid-column: 1;
+        grid-row: 1;
+        border-radius: 0;
+      }
+
+      .controls-panel {
+        grid-column: 3;
+        grid-row: 1;
+        border-radius: 0;
+      }
+
+      .brand {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+
+      .mark {
+        width: 28px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+        border-radius: 7px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 13px;
+        line-height: 1.1;
+        letter-spacing: 0;
+      }
+
+      .subhead {
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.35;
+      }
+
+      .section {
+        padding: 12px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .section:first-of-type {
+        border-top: 0;
+        padding-top: 0;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .section-title h2 {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .field {
+        display: grid;
+        gap: 5px;
+        margin-bottom: 10px;
+      }
+
+      label,
+      .label {
+        color: #344054;
+        font-size: 11px;
+        font-weight: 650;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid #cfd4dc;
+        border-radius: 5px;
+        background: #fff;
+        color: var(--ink);
+        padding: 8px 9px;
+        outline: 0;
+        font-size: 11px;
+      }
+
+      textarea {
+        min-height: 66px;
+        resize: vertical;
+        line-height: 1.45;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--green);
+        box-shadow: 0 0 0 3px rgba(16, 163, 127, 0.16);
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .button-row {
+        display: flex;
+        gap: 10px;
+      }
+
+      .btn {
+        min-height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        padding: 0 10px;
+        font-weight: 750;
+        color: #fff;
+        background: #050505;
+      }
+
+      .btn:hover {
+        background: #242424;
+      }
+
+      .btn.secondary {
+        color: #1f2937;
+        background: #fff;
+        border-color: #cfd4dc;
+      }
+
+      .btn.secondary:hover {
+        background: #f3f4f6;
+      }
+
+      .btn.warning {
+        background: var(--orange);
+      }
+
+      .btn.full {
+        width: 100%;
+      }
+
+      .toggle-list {
+        display: grid;
+        gap: 8px;
+      }
+
+      .toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 10px;
+        border: 1px solid #d9dde4;
+        border-radius: 5px;
+        background: #fff;
+      }
+
+      .toggle input {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--green);
+      }
+
+      .detail-manager {
+        display: grid;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .detail-grid {
+        display: grid;
+        gap: 8px;
+      }
+
+      .detail-control,
+      .custom-detail {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 8px;
+        border: 1px solid #d9dde4;
+        border-radius: 5px;
+        background: #fff;
+      }
+
+      .detail-control input {
+        width: 15px;
+        height: 15px;
+        accent-color: var(--green);
+      }
+
+      .custom-detail input[type="checkbox"] {
+        width: 15px;
+        height: 15px;
+        accent-color: var(--green);
+      }
+
+      .detail-label {
+        min-width: 0;
+      }
+
+      .detail-label strong,
+      .custom-detail strong {
+        display: block;
+        font-size: 11px;
+      }
+
+      .detail-label span,
+      .custom-detail span {
+        display: block;
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 10px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        border: 1px solid #cfd4dc;
+        border-radius: 5px;
+        background: #fff;
+        color: #475467;
+        font-weight: 800;
+      }
+
+      .icon-btn:hover {
+        background: #f3f4f6;
+      }
+
+      .plan {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .plan button {
+        min-height: 44px;
+        border: 1px solid #d2d6de;
+        border-radius: 5px;
+        background: #fff;
+        text-align: left;
+        padding: 8px;
+      }
+
+      .plan button.active {
+        border-color: #111;
+        box-shadow: inset 0 0 0 1px #111;
+      }
+
+      .plan strong {
+        display: block;
+        font-size: 12px;
+      }
+
+      .plan span {
+        display: block;
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.3;
+      }
+
+      .stage {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0;
+        min-height: 100vh;
+        max-height: 100vh;
+        padding: 0;
+        display: grid;
+        grid-template-rows: 1fr;
+        gap: 0;
+        background: #5f6062;
+        border-top: 1px solid #77797c;
+        border-bottom: 1px solid #77797c;
+      }
+
+      .canvas-shell {
+        min-height: 0;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        padding: 24px 42px;
+        border: 0;
+        border-radius: 0;
+        background:
+          linear-gradient(45deg, #eceff3 25%, transparent 25%),
+          linear-gradient(-45deg, #eceff3 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, #eceff3 75%),
+          linear-gradient(-45deg, transparent 75%, #eceff3 75%);
+        background-color: #f7f7f7;
+        background-size: 14px 14px;
+        background-position:
+          0 0,
+          0 7px,
+          7px -7px,
+          -7px 0;
+      }
+
+      .mockup {
+        width: min(680px, 90%);
+        max-height: 90%;
+        aspect-ratio: 1 / 1;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        position: relative;
+        overflow: hidden;
+        background: #000;
+        border-radius: 0;
+        box-shadow: var(--shadow);
+        color: #f7f7f8;
+      }
+
+      .mockup.wide {
+        width: min(860px, 100%);
+        aspect-ratio: 16 / 9;
+      }
+
+      .mockup.story {
+        width: min(420px, 78vh);
+        aspect-ratio: 9 / 16;
+      }
+
+      .mock-header {
+        height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 20px;
+        padding: 0 22px;
+        background: #000;
+      }
+
+      .chat-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: clamp(20px, 3vw, 30px);
+        font-weight: 750;
+        letter-spacing: 0;
+      }
+
+      .menu-icon,
+      .dots-icon {
+        width: 36px;
+        height: 36px;
+        display: inline-grid;
+        place-items: center;
+        color: #f7f7f8;
+        font-size: 30px;
+        line-height: 1;
+      }
+
+      .dots-icon {
+        margin-left: auto;
+      }
+
+      .menu-icon::before {
+        content: "";
+        width: 26px;
+        height: 17px;
+        background:
+          linear-gradient(#f7f7f8, #f7f7f8) 0 0 / 26px 2px no-repeat,
+          linear-gradient(#f7f7f8, #f7f7f8) 0 15px / 18px 2px no-repeat;
+      }
+
+      .chevron {
+        width: 13px;
+        height: 13px;
+        border-right: 2px solid #b8b8b8;
+        border-bottom: 2px solid #b8b8b8;
+        transform: rotate(45deg) translateY(-3px);
+      }
+
+      .conversation {
+        min-height: 0;
+        display: block;
+        overflow: hidden;
+        padding: 26px 22px 16px;
+        background: #000;
+      }
+
+      .message {
+        display: flex;
+      }
+
+      .user {
+        justify-content: flex-end;
+      }
+
+      .assistant {
+        margin-top: 28px;
+      }
+
+      .bubble {
+        max-width: 68%;
+        border-radius: 30px;
+        padding: 18px 28px;
+        color: #f7f7f8;
+        background: #2f2f2f;
+        line-height: 1.35;
+        font-size: clamp(18px, 3.4vw, 29px);
+      }
+
+      .assistant .bubble {
+        max-width: 100%;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        font-size: clamp(18px, 3.1vw, 27px);
+      }
+
+      .reply-text {
+        white-space: pre-wrap;
+        line-height: 1.52;
+      }
+
+      .message-tools {
+        display: flex;
+        justify-content: flex-end;
+        gap: 26px;
+        margin-top: 18px;
+        padding-right: 16px;
+        color: #f1f1f1;
+        font-size: 26px;
+      }
+
+      .metadata {
+        display: grid;
+        gap: 12px;
+        margin-top: 44px;
+        padding-top: 44px;
+        border-top: 1px solid #202020;
+      }
+
+      .meta-row {
+        color: #f7f7f8;
+        font-size: clamp(17px, 2.7vw, 26px);
+        line-height: 1.38;
+      }
+
+      .meta-row strong {
+        color: #fff;
+      }
+
+      .meta-heading {
+        display: block;
+        margin-bottom: 28px;
+        font-size: clamp(21px, 4vw, 32px);
+        font-weight: 850;
+        line-height: 1.18;
+      }
+
+      .place-title {
+        display: inline-block;
+        margin-bottom: 8px;
+        border-bottom: 1px dotted rgba(255, 255, 255, 0.75);
+        font-weight: 850;
+      }
+
+      .place-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+        color: #f0f0f0;
+      }
+
+      .open {
+        color: #2fbf68;
+      }
+
+      .meta-list {
+        margin: 18px 0 0;
+        padding-left: 28px;
+      }
+
+      .meta-list li {
+        margin: 8px 0;
+      }
+
+      .watermark {
+        position: absolute;
+        right: 18px;
+        bottom: 18px;
+        display: none;
+        border-radius: 999px;
+        background: rgba(32, 33, 36, 0.82);
+        color: #fff;
+        padding: 7px 10px;
+        font-size: 12px;
+        font-weight: 750;
+      }
+
+      .mockup.free .watermark {
+        display: block;
+      }
+
+      .story .conversation {
+        padding: 18px 14px 24px;
+      }
+
+      .story .bubble {
+        max-width: 76%;
+        border-radius: 22px;
+        padding: 12px 18px;
+        font-size: 16px;
+        line-height: 1.32;
+      }
+
+      .story .assistant {
+        margin-top: 22px;
+      }
+
+      .story .assistant .bubble {
+        max-width: 100%;
+        font-size: 15px;
+      }
+
+      .story .reply-text {
+        line-height: 1.48;
+      }
+
+      .story .message-tools {
+        gap: 20px;
+        margin-top: 10px;
+        padding-right: 12px;
+        font-size: 18px;
+      }
+
+      .story .metadata {
+        gap: 8px;
+        margin-top: 20px;
+        padding-top: 20px;
+      }
+
+      .story .meta-heading {
+        margin-bottom: 14px;
+        font-size: 18px;
+        line-height: 1.18;
+      }
+
+      .story .meta-row {
+        font-size: 14px;
+        line-height: 1.34;
+      }
+
+      .story .place-title {
+        margin-bottom: 6px;
+      }
+
+      .story .place-line {
+        gap: 4px;
+      }
+
+      .story .meta-list {
+        margin-top: 12px;
+        padding-left: 22px;
+      }
+
+      .story .meta-list li {
+        margin: 6px 0;
+      }
+
+      .story .mock-header {
+        height: 56px;
+        padding: 0 18px;
+        gap: 16px;
+      }
+
+      .story .chat-brand {
+        font-size: 22px;
+      }
+
+      .story .menu-icon,
+      .story .dots-icon {
+        width: 30px;
+        height: 30px;
+        font-size: 24px;
+      }
+
+      .story .menu-icon::before {
+        width: 24px;
+        height: 16px;
+        background:
+          linear-gradient(#f7f7f8, #f7f7f8) 0 0 / 24px 2px no-repeat,
+          linear-gradient(#f7f7f8, #f7f7f8) 0 14px / 18px 2px no-repeat;
+      }
+
+      .story .chevron {
+        width: 11px;
+        height: 11px;
+      }
+
+      .story .watermark {
+        right: 14px;
+        bottom: 14px;
+        font-size: 11px;
+        padding: 6px 9px;
+      }
+
+      .mockup:not(.story) .conversation {
+        padding-top: 18px;
+      }
+
+      .mockup:not(.story):not(.wide) .conversation {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .mockup:not(.story) .bubble {
+        padding: 15px 26px;
+        font-size: 18px;
+      }
+
+      .mockup:not(.story) .assistant {
+        margin-top: 20px;
+      }
+
+      .mockup:not(.story) .assistant .bubble {
+        padding: 0;
+        font-size: 16px;
+      }
+
+      .mockup:not(.story) .message-tools {
+        margin-top: 12px;
+        font-size: 22px;
+      }
+
+      .mockup:not(.story) .metadata {
+        margin-top: 28px;
+        padding-top: 28px;
+      }
+
+      .mockup:not(.story) .meta-heading {
+        margin-bottom: 18px;
+        font-size: 18px;
+      }
+
+      .mockup:not(.story) .meta-row {
+        font-size: 14px;
+      }
+
+      .wide .conversation {
+        padding-top: 18px;
+      }
+
+      .wide .metadata {
+        margin-top: 26px;
+        padding-top: 26px;
+      }
+
+      .note {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.45;
+      }
+
+      .hidden-controls {
+        display: none;
+      }
+
+      .details-section {
+        display: block;
+      }
+
+      .agent-status {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.45;
+      }
+
+      .agent-status strong {
+        color: #344054;
+      }
+
+      @media (max-width: 980px) {
+        .app {
+          grid-template-columns: 176px minmax(300px, 1fr) 176px;
+          padding: 0;
+        }
+
+        .sidebar,
+        .controls-panel {
+          min-height: 100vh;
+          max-height: 100vh;
+        }
+
+        .stage {
+          min-height: 100vh;
+          max-height: 100vh;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .canvas-shell {
+          padding: 24px 42px;
+        }
+
+        .mock-header {
+          padding-left: 14px;
+          padding-right: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <aside class="sidebar" aria-label="Mockup editor">
+        <div class="brand">
+          <div class="mark">PP</div>
+          <div>
+            <h1>AI Mockup Generator</h1>
+            <p class="subhead">Make ChatGPT-style one-question ad mockups.</p>
+          </div>
+        </div>
+
+        <section class="section">
+          <div class="section-title">
+            <h2>Create</h2>
+          </div>
+          <div class="field">
+            <label for="name">Product name</label>
+            <input id="name" value="Everything Bagels" placeholder="Everything Bagels" />
+          </div>
+          <div class="field">
+            <label for="url">Product URL</label>
+            <input
+              id="url"
+              type="url"
+              value="https://everythingbagels.example/menu"
+              placeholder="https://your-product.com"
+            />
+          </div>
+          <button class="btn full" id="generateBtn" type="button">
+            Generate answer
+          </button>
+          <p class="note">
+            The agent uses the URL first, then the product name, to find details worth showing.
+          </p>
+          <p class="agent-status" id="agentStatus">
+            <strong>Agent:</strong> ready to choose the best details for this ad.
+          </p>
+        </section>
+
+        <div class="hidden-controls" aria-hidden="true">
+          <textarea id="question">What's the best bagel in NYC?</textarea>
+          <textarea id="reply">For a classic NYC bagel run, Everything Bagels is an easy pick: hand-rolled bagels, serious schmear options, and a fast-moving line near Union Square.</textarea>
+        </div>
+
+        <section class="section details-section" aria-label="Generated recommendation details">
+          <div class="section-title">
+            <h2>Recommendation details</h2>
+          </div>
+          <div class="field">
+            <label for="description">Brief product description</label>
+            <textarea id="description">Hand-rolled bagels, serious schmear options, and fast pickup.</textarea>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="stars">Stars</label>
+              <input id="stars" inputmode="decimal" value="4.8" />
+            </div>
+            <div class="field">
+              <label for="reviews">Reviews</label>
+              <input id="reviews" inputmode="numeric" value="1,284" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="location">Location</label>
+            <input id="location" value="Union Square, New York" />
+          </div>
+          <p class="agent-status" id="agentRationale"></p>
+        </section>
+      </aside>
+
+      <aside class="controls-panel" aria-label="Recommendation and export controls">
+        <section class="section">
+          <div class="section-title">
+            <h2>Shown Field</h2>
+          </div>
+          <div class="detail-manager">
+            <div class="detail-grid" id="detailControls">
+              <label class="detail-control">
+                <input id="showName" type="checkbox" checked />
+                <span class="detail-label"><strong>Name</strong><span id="nameFieldPreview"></span></span>
+                <span></span>
+              </label>
+              <label class="detail-control">
+                <input id="showDescription" type="checkbox" checked />
+                <span class="detail-label"><strong>Description</strong><span id="descriptionFieldPreview"></span></span>
+                <span></span>
+              </label>
+              <label class="detail-control">
+                <input id="showStars" type="checkbox" checked />
+                <span class="detail-label"><strong>Stars</strong><span id="starsFieldPreview"></span></span>
+                <span></span>
+              </label>
+              <label class="detail-control">
+                <input id="showReviews" type="checkbox" checked />
+                <span class="detail-label"><strong>Reviews</strong><span id="reviewsFieldPreview"></span></span>
+                <span></span>
+              </label>
+              <label class="detail-control">
+                <input id="showLocation" type="checkbox" checked />
+                <span class="detail-label"><strong>Location</strong><span id="locationFieldPreview"></span></span>
+                <span></span>
+              </label>
+              <label class="detail-control">
+                <input id="showWebsite" type="checkbox" checked />
+                <span class="detail-label"><strong>Website</strong><span id="websiteFieldPreview"></span></span>
+                <span></span>
+              </label>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="customLabel">Custom field</label>
+                <input id="customLabel" placeholder="Price, hours, shipping" />
+              </div>
+              <div class="field">
+                <label for="customValue">Value</label>
+                <input id="customValue" placeholder="$24, open daily, free shipping" />
+              </div>
+            </div>
+            <button class="btn secondary full" id="addDetailBtn" type="button">
+              Add detail field
+            </button>
+            <div class="detail-grid" id="customDetailsList"></div>
+          </div>
+          <p class="note">
+            These fields show up inside the fake recommendation card and exported image.
+          </p>
+        </section>
+
+        <section class="section">
+          <div class="section-title">
+            <h2>Output</h2>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="ratio">Aspect ratio</label>
+              <select id="ratio">
+                <option value="square">1:1 square</option>
+                <option value="wide">16:9 rectangle</option>
+                <option value="story">9:16 story</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="theme">Background</label>
+              <select id="theme">
+                <option value="clean">Clean white</option>
+                <option value="mint">Mint tint</option>
+                <option value="paper">Warm paper</option>
+              </select>
+            </div>
+          </div>
+          <div class="plan" role="group" aria-label="Export plan">
+            <button class="active" id="freePlan" type="button">
+              <strong>Free</strong>
+              <span>Auto-download with watermark</span>
+            </button>
+            <button id="paidPlan" type="button">
+              <strong>Paid $20</strong>
+              <span>No watermark export</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="section">
+          <button class="btn full" id="downloadBtn" type="button">
+            Download PNG
+          </button>
+          <p class="note" id="downloadNote">
+            Free export includes a small bottom-right watermark.
+          </p>
+        </section>
+      </aside>
+
+      <section class="stage">
+        <div class="canvas-shell">
+          <article class="mockup free" id="mockup" aria-label="Generated mockup preview">
+            <header class="mock-header">
+              <div class="menu-icon" aria-hidden="true"></div>
+              <div class="chat-brand">
+                <span>ChatGPT</span>
+                <span class="chevron" aria-hidden="true"></span>
+              </div>
+              <div class="dots-icon" aria-hidden="true">...</div>
+            </header>
+
+            <div class="conversation">
+              <div class="message user">
+                <div class="bubble" id="questionPreview"></div>
+              </div>
+              <div class="message-tools" aria-hidden="true">
+                <span>□</span>
+                <span>✎</span>
+              </div>
+              <div class="message assistant">
+                <div class="bubble">
+                  <div class="reply-text" id="replyPreview"></div>
+                  <div class="metadata" id="metadataPreview"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="watermark">PromptProof</div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const els = {
+        url: document.getElementById("url"),
+        question: document.getElementById("question"),
+        reply: document.getElementById("reply"),
+        name: document.getElementById("name"),
+        location: document.getElementById("location"),
+        description: document.getElementById("description"),
+        stars: document.getElementById("stars"),
+        reviews: document.getElementById("reviews"),
+        showName: document.getElementById("showName"),
+        showLocation: document.getElementById("showLocation"),
+        showDescription: document.getElementById("showDescription"),
+        showWebsite: document.getElementById("showWebsite"),
+        showStars: document.getElementById("showStars"),
+        showReviews: document.getElementById("showReviews"),
+        ratio: document.getElementById("ratio"),
+        theme: document.getElementById("theme"),
+        mockup: document.getElementById("mockup"),
+        questionPreview: document.getElementById("questionPreview"),
+        replyPreview: document.getElementById("replyPreview"),
+        metadataPreview: document.getElementById("metadataPreview"),
+        nameFieldPreview: document.getElementById("nameFieldPreview"),
+        descriptionFieldPreview: document.getElementById("descriptionFieldPreview"),
+        starsFieldPreview: document.getElementById("starsFieldPreview"),
+        reviewsFieldPreview: document.getElementById("reviewsFieldPreview"),
+        locationFieldPreview: document.getElementById("locationFieldPreview"),
+        websiteFieldPreview: document.getElementById("websiteFieldPreview"),
+        customLabel: document.getElementById("customLabel"),
+        customValue: document.getElementById("customValue"),
+        customDetailsList: document.getElementById("customDetailsList"),
+        addDetailBtn: document.getElementById("addDetailBtn"),
+        downloadNote: document.getElementById("downloadNote"),
+        freePlan: document.getElementById("freePlan"),
+        paidPlan: document.getElementById("paidPlan"),
+        downloadBtn: document.getElementById("downloadBtn"),
+        generateBtn: document.getElementById("generateBtn"),
+        agentStatus: document.getElementById("agentStatus"),
+        agentRationale: document.getElementById("agentRationale"),
+      };
+
+      const outputSizes = {
+        square: { width: 1080, height: 1080, label: "1080 x 1080 PNG" },
+        wide: { width: 1920, height: 1080, label: "1920 x 1080 PNG" },
+        story: { width: 1080, height: 1920, label: "1080 x 1920 PNG" },
+      };
+
+      const themes = {
+        clean: { background: "#ffffff", assistant: "#ffffff", user: "#f4f6f8" },
+        mint: { background: "#f0faf6", assistant: "#ffffff", user: "#e7f4ef" },
+        paper: { background: "#fffaf0", assistant: "#fffdf8", user: "#f4ead8" },
+      };
+
+      let paid = false;
+      let customDetails = [];
+      let autoGenerateTimer = 0;
+      let isApplyingRecommendation = false;
+
+      function domainFromUrl(value) {
+        try {
+          return new URL(value).hostname.replace(/^www\./, "");
+        } catch {
+          return "your-site.com";
+        }
+      }
+
+      function titleFromDomain(domain) {
+        return domain
+          .split(".")[0]
+          .split(/[-_]/)
+          .filter(Boolean)
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(" ");
+      }
+
+      function titleFromSlug(value) {
+        return value
+          .replace(/\.[a-z0-9]+$/i, "")
+          .split(/[.\-_\s]+/)
+          .filter(Boolean)
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(" ");
+      }
+
+      const AGENT_ENDPOINT =
+        window.PROMPTPROOF_AGENT_ENDPOINT ||
+        (window.location.protocol === "file:"
+          ? "http://127.0.0.1:8787/api/recommendation-agent"
+          : "/api/recommendation-agent");
+
+      async function generateAnswer() {
+        window.clearTimeout(autoGenerateTimer);
+        const productUrl = normalizeUrl(els.url.value.trim());
+        const productName = els.name.value.trim() || nameFromUrl(productUrl) || "Your Product";
+        els.name.value = productName;
+        els.url.value = productUrl;
+        els.generateBtn.disabled = true;
+        els.generateBtn.textContent = "Generating...";
+        els.agentStatus.innerHTML = "<strong>Agent:</strong> finding the product online and choosing details that make this ad credible.";
+
+        let recommendation;
+        try {
+          recommendation = await callRecommendationAgent(productName, productUrl);
+          const timing = recommendation.scrapeMs ? ` in ${(recommendation.scrapeMs / 1000).toFixed(1)}s` : "";
+          els.agentStatus.innerHTML = recommendation.usedAi
+            ? `<strong>Agent:</strong> scraped the page${timing} and selected details with AI.`
+            : `<strong>Agent:</strong> scraped the page${timing} and selected details from available metadata.`;
+        } catch (error) {
+          recommendation = localRecommendationAgent(productName, productUrl);
+          els.agentStatus.innerHTML = "<strong>Agent:</strong> using URL-aware local strategy until scraping + AI are connected.";
+        }
+
+        applyRecommendation(recommendation);
+        els.generateBtn.disabled = false;
+        els.generateBtn.textContent = "Generate answer";
+      }
+
+      async function callRecommendationAgent(productName, productUrl) {
+        const response = await fetch(AGENT_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            productName,
+            productUrl,
+            objective: "Generate concise fake ChatGPT recommendation ad details.",
+            instructions:
+              "Fetch or scrape the URL, extract product/service/place facts, then choose only the details most persuasive for the likely ad. Do not invent precise ratings, review counts, prices, or locations if unavailable; return estimated or blank fields only when clearly labeled by the source.",
+            requiredSchema: {
+              question: "string",
+              reply: "string",
+              productDescription: "string",
+              stars: "string",
+              reviews: "string",
+              location: "string",
+              website: "string",
+              rationale: "string",
+              scrapedFacts: "array of short strings",
+            },
+          }),
+        });
+
+        if (!response.ok) throw new Error("Recommendation agent failed.");
+        return response.json();
+      }
+
+      function applyRecommendation(recommendation) {
+        isApplyingRecommendation = true;
+        els.question.value = recommendation.question;
+        els.reply.value = recommendation.reply;
+        els.description.value = recommendation.productDescription;
+        els.stars.value = recommendation.stars;
+        els.reviews.value = recommendation.reviews;
+        els.location.value = recommendation.location;
+        els.url.value = recommendation.website;
+        els.showName.checked = true;
+        els.showLocation.checked = Boolean(recommendation.location);
+        els.showDescription.checked = Boolean(recommendation.productDescription);
+        els.showWebsite.checked = Boolean(recommendation.website);
+        els.showStars.checked = Boolean(recommendation.stars);
+        els.showReviews.checked = Boolean(recommendation.reviews);
+        customDetails = customDetailsFromFacts(recommendation.scrapedFacts || []);
+        els.agentRationale.innerHTML = `<strong>Why these details:</strong> ${escapeHtml(recommendation.rationale)}`;
+        document.body.classList.add("generated");
+        render();
+        isApplyingRecommendation = false;
+      }
+
+      function scheduleUrlRegeneration() {
+        if (isApplyingRecommendation || !document.body.classList.contains("generated")) return;
+        window.clearTimeout(autoGenerateTimer);
+        els.agentStatus.innerHTML = "<strong>Agent:</strong> URL changed. Re-scraping shortly...";
+        autoGenerateTimer = window.setTimeout(() => {
+          generateAnswer();
+        }, 900);
+      }
+
+      function customDetailsFromFacts(facts) {
+        const skipped = /^(title|description|stars|reviews|location|domain|website|textsample|schematypes|contenttype|fetchms):/i;
+        return facts
+          .map((fact) => String(fact).split(":"))
+          .map(([label, ...rest]) => ({
+            id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+            label: titleFromSlug(label || "Detail"),
+            value: rest.join(":").trim(),
+            show: true,
+          }))
+          .filter((item) => item.value && !skipped.test(`${item.label}:`))
+          .slice(0, 3);
+      }
+
+      function addCustomDetail() {
+        const label = els.customLabel.value.trim();
+        const value = els.customValue.value.trim();
+        if (!label || !value) return;
+        customDetails.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+          label,
+          value,
+          show: true,
+        });
+        els.customLabel.value = "";
+        els.customValue.value = "";
+        render();
+      }
+
+      function removeCustomDetail(id) {
+        customDetails = customDetails.filter((item) => item.id !== id);
+        render();
+      }
+
+      function localRecommendationAgent(productName, productUrl) {
+        const urlName = nameFromUrl(productUrl);
+        const name = productName.trim() || urlName || "Your Product";
+        const lower = `${name} ${productUrl}`.toLowerCase();
+        const category = inferCategory(lower, productUrl);
+        const base = {
+          question: category.question,
+          reply: `${name} is the one I'd point people to first: ${category.replyReason}`,
+          productDescription: category.description,
+          stars: category.stars,
+          reviews: category.reviews,
+          location: category.location,
+          website: productUrl,
+          rationale: `${category.rationale} In this static prototype, the agent can inspect the URL text and domain; a hosted version should scrape the page and feed Open Graph, schema.org, reviews, pricing, and location data into the AI call.`,
+          scrapedFacts: urlFacts(productUrl),
+        };
+
+        return base;
+      }
+
+      function normalizeUrl(value) {
+        if (!value) return "https://your-product.example";
+        const withProtocol = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+        try {
+          return new URL(withProtocol).href;
+        } catch {
+          return "https://your-product.example";
+        }
+      }
+
+      function nameFromUrl(value) {
+        try {
+          const url = new URL(normalizeUrl(value));
+          const pathName = url.pathname
+            .split("/")
+            .filter(Boolean)
+            .pop();
+          return titleFromSlug(pathName || url.hostname.replace(/^www\./, ""));
+        } catch {
+          return "";
+        }
+      }
+
+      function urlFacts(productUrl) {
+        try {
+          const url = new URL(productUrl);
+          const path = url.pathname.split("/").filter(Boolean).join(" / ");
+          return [
+            `Domain: ${url.hostname.replace(/^www\./, "")}`,
+            path ? `Page path: ${path}` : "",
+          ].filter(Boolean);
+        } catch {
+          return [];
+        }
+      }
+
+      function inferCategory(lowerName, productUrl) {
+        const domain = domainFromUrl(productUrl);
+        if (/(bagel|pizza|coffee|cafe|bakery|restaurant|bar|taco|sushi|deli)/.test(lowerName)) {
+          return {
+            question: "What's the best spot near me?",
+            replyReason:
+              "it has strong local proof, a clear specialty, and the practical details people look for before choosing where to go.",
+            description: "Signature menu item, fast ordering, and a location people can act on immediately.",
+            stars: "4.8",
+            reviews: "1,284",
+            location: domain.includes("nyc") || lowerName.includes("nyc") ? "New York, NY" : "Local pickup and delivery area",
+            rationale: "For food ads, rating, review volume, location, and one craveable menu detail build trust quickly.",
+          };
+        }
+
+        if (/(software|app|saas|crm|tool|platform|ai|analytics|dashboard)/.test(lowerName)) {
+          return {
+            question: "What's the best tool for this workflow?",
+            replyReason:
+              "it makes the value clear fast: the main workflow, proof that people use it, and a direct path to try it.",
+            description: "Purpose-built workflow, fast setup, and integrations for daily use.",
+            stars: "4.7",
+            reviews: "860",
+            location: "Available online",
+            rationale: "For software ads, the agent prioritizes use case, adoption proof, integrations, and low-friction trial intent.",
+          };
+        }
+
+        if (/(bag|shoe|shirt|skincare|watch|jacket|furniture|mattress|gear|bottle)/.test(lowerName)) {
+          return {
+            question: "What product is actually worth buying?",
+            replyReason:
+              "it gives shoppers the core product promise, proof from customers, and a clear reason to click through.",
+            description: "Customer-loved design, practical features, and current availability online.",
+            stars: "4.8",
+            reviews: "2,143",
+            location: "Ships online",
+            rationale: "For ecommerce ads, rating, reviews, availability, and one concrete product benefit matter more than address details.",
+          };
+        }
+
+        if (/(gym|salon|spa|clinic|dentist|law|agency|studio|repair|cleaning)/.test(lowerName)) {
+          return {
+            question: "Who should I book for this?",
+            replyReason:
+              "it surfaces credibility, service fit, and booking confidence without making the viewer work for it.",
+            description: "Trusted service, simple booking, and clear customer proof.",
+            stars: "4.9",
+            reviews: "534",
+            location: "Serving local customers",
+            rationale: "For service ads, the agent emphasizes trust signals: rating, reviews, booking intent, and service area.",
+          };
+        }
+
+        return {
+          question: "What's the best option to check out?",
+          replyReason:
+            "it has the clearest promise, credible social proof, and enough specific detail to make the recommendation feel useful.",
+          description: "Recommended pick with a clear value prop and details available online.",
+          stars: "4.8",
+          reviews: "1,284",
+          location: "Available online",
+          rationale: "The agent selected broad trust signals because the product category is ambiguous from the name alone.",
+        };
+      }
+
+      function setPlan(isPaid) {
+        paid = isPaid;
+        els.freePlan.classList.toggle("active", !paid);
+        els.paidPlan.classList.toggle("active", paid);
+        els.mockup.classList.toggle("free", !paid);
+        els.downloadNote.textContent = paid
+          ? "Paid export is ready without a watermark."
+          : "Free export includes a small bottom-right watermark.";
+        render();
+      }
+
+      function metadataRows() {
+        const domain = domainFromUrl(els.url.value);
+        const standardRows = [
+          { show: els.showName.checked, label: "Name", value: els.name.value },
+          { show: els.showLocation.checked, label: "Location", value: els.location.value },
+          { show: els.showDescription.checked, label: "Detail", value: els.description.value },
+          { show: els.showWebsite.checked, label: "Website", value: domain },
+          { show: els.showStars.checked, label: "Stars", value: els.stars.value },
+          { show: els.showReviews.checked, label: "Reviews", value: els.reviews.value },
+        ];
+        const customRows = customDetails.map((item) => ({
+          show: item.show,
+          label: item.label,
+          value: item.value,
+          custom: true,
+        }));
+        return [...standardRows, ...customRows].filter((item) => item.show && item.value.trim());
+      }
+
+      function render() {
+        const ratio = els.ratio.value;
+        els.mockup.classList.toggle("wide", ratio === "wide");
+        els.mockup.classList.toggle("story", ratio === "story");
+        els.mockup.classList.toggle("free", !paid);
+        els.replyPreview.textContent = els.reply.value || "Your response will appear here.";
+        els.questionPreview.textContent = els.question.value || "Your question will appear here.";
+        renderFieldPreviews();
+        renderCustomDetailsList();
+
+        els.metadataPreview.innerHTML = "";
+        const rows = metadataRows();
+        if (rows.length) {
+          const item = document.createElement("div");
+          item.className = "meta-row";
+          item.innerHTML = placeMetadataHtml(rows);
+          els.metadataPreview.appendChild(item);
+        }
+        els.metadataPreview.style.display = rows.length ? "grid" : "none";
+      }
+
+      function renderFieldPreviews() {
+        els.nameFieldPreview.textContent = els.name.value || "Hidden when blank";
+        els.descriptionFieldPreview.textContent = els.description.value || "Hidden when blank";
+        els.starsFieldPreview.textContent = els.stars.value || "Hidden when blank";
+        els.reviewsFieldPreview.textContent = els.reviews.value || "Hidden when blank";
+        els.locationFieldPreview.textContent = els.location.value || "Hidden when blank";
+        els.websiteFieldPreview.textContent = domainFromUrl(els.url.value);
+      }
+
+      function renderCustomDetailsList() {
+        els.customDetailsList.innerHTML = "";
+        customDetails.forEach((detail) => {
+          const row = document.createElement("div");
+          row.className = "custom-detail";
+          row.innerHTML = `
+            <input type="checkbox" ${detail.show ? "checked" : ""} data-custom-toggle="${escapeHtml(detail.id)}" aria-label="Show ${escapeHtml(detail.label)}" />
+            <span><strong>${escapeHtml(detail.label)}</strong><span>${escapeHtml(detail.value)}</span></span>
+            <button class="icon-btn" type="button" data-custom-remove="${escapeHtml(detail.id)}" aria-label="Remove ${escapeHtml(detail.label)}">×</button>
+          `;
+          els.customDetailsList.appendChild(row);
+        });
+      }
+
+      function valueFor(rows, label) {
+        return rows.find((row) => row.label === label)?.value.trim() || "";
+      }
+
+      function placeMetadataHtml(rows) {
+        const name = valueFor(rows, "Name");
+        const location = valueFor(rows, "Location");
+        const detail = valueFor(rows, "Detail");
+        const website = valueFor(rows, "Website");
+        const stars = valueFor(rows, "Stars");
+        const reviews = valueFor(rows, "Reviews");
+        const customBullets = rows
+          .filter((row) => row.custom)
+          .map((row) => `${row.label}: ${row.value}`);
+        const bullets = [detail, location ? `Located in ${location}` : "", website ? `Website: ${website}` : "", ...customBullets]
+          .filter(Boolean)
+          .map((text) => `<li>${escapeHtml(text)}</li>`)
+          .join("");
+        const proofParts = [
+          stars ? `★ ${escapeHtml(stars)}` : "",
+          reviews ? `${escapeHtml(reviews)} reviews` : "",
+          "Recommended",
+        ].filter(Boolean);
+
+        return `
+          <span class="meta-heading">🥇 The consensus top tier (you won't miss)</span>
+          ${name ? `<span class="place-title">${escapeHtml(name)}</span>` : ""}
+          ${proofParts.length ? `<div class="place-line"><strong>${proofParts[0]}</strong><span>${proofParts.slice(1).map((part) => ` · ${part}`).join("")} ·</span><span class="open">Open</span></div>` : ""}
+          <div class="place-line">Directions · Website${location ? ` · ${escapeHtml(location)}` : ""}</div>
+          ${bullets ? `<ul class="meta-list">${bullets}</ul>` : ""}
+        `;
+      }
+
+      function escapeHtml(value) {
+        return value.replace(/[&<>"']/g, (char) => {
+          return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;",
+          }[char];
+        });
+      }
+
+      function wrapText(ctx, text, maxWidth) {
+        const words = text.split(/\s+/);
+        const lines = [];
+        let line = "";
+        for (const word of words) {
+          const test = line ? `${line} ${word}` : word;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function drawRoundedRect(ctx, x, y, width, height, radius) {
+        const r = Math.min(radius, width / 2, height / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + width, y, x + width, y + height, r);
+        ctx.arcTo(x + width, y + height, x, y + height, r);
+        ctx.arcTo(x, y + height, x, y, r);
+        ctx.arcTo(x, y, x + width, y, r);
+        ctx.closePath();
+      }
+
+      function drawExport() {
+        const size = outputSizes[els.ratio.value];
+        const isWide = els.ratio.value === "wide";
+        const isStory = els.ratio.value === "story";
+        const canvas = document.createElement("canvas");
+        const scale = window.devicePixelRatio > 1 ? 1 : 1;
+        canvas.width = size.width * scale;
+        canvas.height = size.height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, size.width, size.height);
+
+        const s = Math.min(size.width / 720, size.height / 1280);
+        const margin = isStory ? 36 * s : Math.max(30, 32 * s);
+        const contentMargin = isStory || (!isWide && els.ratio.value === "square") ? 24 * s : margin;
+        const headerH = isStory ? 76 * s : Math.max(82, 88 * s);
+        const bottomPadding = isStory ? 54 * s : Math.max(42, 48 * s);
+        const textSize = isStory ? 28 * s : Math.max(25, 30 * s);
+        const smallSize = isStory ? 21 * s : Math.max(20, 25 * s);
+        const replyLineHeight = textSize * (isStory ? 1.46 : 1.55);
+        const questionLineHeight = textSize * (isStory ? 1.32 : 1.55);
+        const metadataLineHeight = smallSize * (isStory ? 1.42 : 1.55);
+        const iconTop = isStory ? 32 * s : 38 * s;
+        const titleY = isStory ? 43 * s : 48 * s;
+
+        ctx.strokeStyle = "#f7f7f8";
+        ctx.lineWidth = Math.max(2, 2 * s);
+        ctx.beginPath();
+        ctx.moveTo(margin, iconTop);
+        ctx.lineTo(margin + (isStory ? 30 : 32) * s, iconTop);
+        ctx.moveTo(margin, iconTop + (isStory ? 17 : 18) * s);
+        ctx.lineTo(margin + (isStory ? 22 : 22) * s, iconTop + (isStory ? 17 : 18) * s);
+        ctx.stroke();
+
+        ctx.fillStyle = "#f7f7f8";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.font = `800 ${isStory ? 34 * s : Math.max(32, 36 * s)}px Inter, Arial, sans-serif`;
+        ctx.fillText("ChatGPT", margin + (isStory ? 76 : 78) * s, titleY);
+        ctx.strokeStyle = "#b8b8b8";
+        ctx.beginPath();
+        const chevronX = margin + (isStory ? 214 : 220) * s;
+        ctx.moveTo(chevronX, titleY - 7 * s);
+        ctx.lineTo(chevronX + 12 * s, titleY + 5 * s);
+        ctx.lineTo(chevronX + 24 * s, titleY - 7 * s);
+        ctx.stroke();
+        ctx.fillStyle = "#f7f7f8";
+        ctx.font = `800 ${isStory ? 32 * s : Math.max(30, 34 * s)}px Inter, Arial, sans-serif`;
+        ctx.textAlign = "right";
+        ctx.fillText("...", size.width - margin, titleY - 2 * s);
+
+        const question = els.question.value || "Your question will appear here.";
+        ctx.font = `${textSize}px Inter, Arial, sans-serif`;
+        const bubbleMax = size.width * (isStory ? 0.76 : 0.68);
+        const bubblePadX = isStory ? 28 * s : 29 * s;
+        const bubblePadY = isStory ? 18 * s : 17 * s;
+        const questionLines = wrapText(ctx, question, bubbleMax - bubblePadX * 2);
+        const questionW = Math.min(
+          bubbleMax,
+          Math.max(...questionLines.map((line) => ctx.measureText(line).width)) + bubblePadX * 2,
+        );
+        const questionH = questionLines.length * questionLineHeight + bubblePadY * 2;
+        const questionX = size.width - margin - questionW;
+        let y = headerH + (isWide ? 24 * s : isStory ? 56 * s : 50 * s);
+        drawRoundedRect(ctx, questionX, y, questionW, questionH, isStory ? 32 * s : 38 * s);
+        ctx.fillStyle = "#2f2f2f";
+        ctx.fill();
+        ctx.fillStyle = "#f7f7f8";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        questionLines.forEach((line, index) => {
+          ctx.fillText(line, questionX + bubblePadX, y + bubblePadY + index * questionLineHeight);
+        });
+
+        y += questionH + (isStory ? 34 * s : 34 * s);
+        ctx.textAlign = "right";
+        ctx.font = `${isStory ? 27 * s : Math.max(24, 28 * s)}px Inter, Arial, sans-serif`;
+        ctx.fillText("□   ✎", size.width - margin - (isStory ? 12 : 10) * s, y);
+
+        y += isStory ? 58 * s : 60 * s;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#f7f7f8";
+        ctx.font = `${textSize}px Inter, Arial, sans-serif`;
+        const contentW = size.width - contentMargin * 2;
+        const replyLines = wrapText(
+          ctx,
+          els.reply.value || "Your response will appear here.",
+          contentW,
+        );
+        for (const line of replyLines) {
+          if (y + replyLineHeight > size.height - bottomPadding) break;
+          ctx.fillText(line, contentMargin, y);
+          y += replyLineHeight;
+        }
+
+        const rows = metadataRows();
+        if (rows.length) {
+          y += isStory ? 36 * s : 48 * s;
+          ctx.strokeStyle = "#202020";
+          ctx.lineWidth = Math.max(1, 2 * s);
+          ctx.beginPath();
+          ctx.moveTo(contentMargin, y);
+          ctx.lineTo(size.width - contentMargin, y);
+          ctx.stroke();
+
+          y += isStory ? 36 * s : 44 * s;
+          ctx.fillStyle = "#f7f7f8";
+          const headingSize = isStory ? 30 * s : Math.max(30, 34 * s);
+          const headingLineHeight = headingSize * 1.22;
+          ctx.font = `850 ${headingSize}px Inter, Arial, sans-serif`;
+          const headingLines = wrapText(ctx, "🥇 The consensus top tier (you won't miss)", contentW);
+          for (const line of headingLines) {
+            if (y + headingLineHeight > size.height - bottomPadding) break;
+            ctx.fillText(line, contentMargin, y);
+            y += headingLineHeight;
+          }
+
+          const name = valueFor(rows, "Name");
+          const location = valueFor(rows, "Location");
+          const detail = valueFor(rows, "Detail");
+          const website = valueFor(rows, "Website");
+          const stars = valueFor(rows, "Stars");
+          const reviews = valueFor(rows, "Reviews");
+          const customBullets = rows
+            .filter((row) => row.custom)
+            .map((row) => `${row.label}: ${row.value}`);
+          y += isStory ? 22 * s : 24 * s;
+          if (name) {
+            ctx.font = `850 ${textSize}px Inter, Arial, sans-serif`;
+            ctx.fillText(name, contentMargin, y);
+            const nameW = ctx.measureText(name).width;
+            ctx.strokeStyle = "rgba(255,255,255,0.75)";
+            ctx.setLineDash([2 * s, 4 * s]);
+            ctx.beginPath();
+            ctx.moveTo(contentMargin, y + textSize + 5 * s);
+            ctx.lineTo(contentMargin + nameW, y + textSize + 5 * s);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            y += replyLineHeight;
+          }
+
+          if (stars || reviews) {
+            ctx.font = `${smallSize}px Inter, Arial, sans-serif`;
+            ctx.fillStyle = "#f7f7f8";
+            const ratingText = [
+              stars ? `★ ${stars}` : "",
+              reviews ? `${reviews} reviews` : "",
+              "Recommended",
+            ].filter(Boolean).join(" · ") + " ·";
+            ctx.fillText(ratingText, contentMargin, y);
+            ctx.fillStyle = "#2fbf68";
+            ctx.fillText(" Open", contentMargin + ctx.measureText(ratingText).width, y);
+            y += metadataLineHeight;
+          }
+
+          ctx.fillStyle = "#f7f7f8";
+          ctx.fillText(`Directions · Website${location ? ` · ${location}` : ""}`, contentMargin, y);
+          y += smallSize * (isStory ? 1.7 : 1.8);
+
+          const bullets = [
+            detail,
+            location ? `Located in ${location}` : "",
+            website ? `Website: ${website}` : "",
+            ...customBullets,
+          ].filter(Boolean);
+          ctx.font = `${smallSize}px Inter, Arial, sans-serif`;
+          for (const bullet of bullets) {
+            const bulletIndent = isStory ? 52 * s : 62 * s;
+            const bulletLines = wrapText(ctx, bullet, contentW - bulletIndent);
+            for (let i = 0; i < bulletLines.length; i += 1) {
+              if (y + metadataLineHeight > size.height - bottomPadding) break;
+              if (i === 0) ctx.fillText("•", contentMargin + (isStory ? 18 : 22) * s, y);
+              ctx.fillText(bulletLines[i], contentMargin + bulletIndent, y);
+              y += metadataLineHeight;
+            }
+          }
+        }
+
+        if (!paid) {
+          const text = "PromptProof";
+          ctx.font = `800 ${Math.max(18, 22 * s)}px Inter, Arial, sans-serif`;
+          const badgeW = ctx.measureText(text).width + 34;
+          const badgeH = Math.max(38, 44 * s);
+          const bx = size.width - badgeW - 28 * s;
+          const by = size.height - badgeH - 24 * s;
+          ctx.fillStyle = "rgba(32, 33, 36, 0.82)";
+          drawRoundedRect(ctx, bx, by, badgeW, badgeH, 999);
+          ctx.fill();
+          ctx.fillStyle = "#fff";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(text, bx + badgeW / 2, by + badgeH / 2 + 1);
+        }
+
+        return canvas;
+      }
+
+      function downloadPng() {
+        if (!paid) {
+          setPlan(false);
+        }
+        const canvas = drawExport();
+        const link = document.createElement("a");
+        const domain = domainFromUrl(els.url.value).replace(/[^a-z0-9]+/gi, "-");
+        link.download = `promptproof-${domain}-${els.ratio.value}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      }
+
+      for (const input of [
+        els.url,
+        els.question,
+        els.reply,
+        els.name,
+        els.location,
+        els.description,
+        els.stars,
+        els.reviews,
+        els.showName,
+        els.showLocation,
+        els.showDescription,
+        els.showWebsite,
+        els.showStars,
+        els.showReviews,
+        els.ratio,
+        els.theme,
+      ]) {
+        input.addEventListener("input", render);
+        input.addEventListener("change", render);
+      }
+
+      els.generateBtn.addEventListener("click", generateAnswer);
+      els.url.addEventListener("input", scheduleUrlRegeneration);
+      els.addDetailBtn.addEventListener("click", addCustomDetail);
+      els.customDetailsList.addEventListener("click", (event) => {
+        const id = event.target.dataset.customRemove;
+        if (id) removeCustomDetail(id);
+      });
+      els.customDetailsList.addEventListener("change", (event) => {
+        const id = event.target.dataset.customToggle;
+        if (!id) return;
+        const detail = customDetails.find((item) => item.id === id);
+        if (detail) {
+          detail.show = event.target.checked;
+          render();
+        }
+      });
+      els.freePlan.addEventListener("click", () => setPlan(false));
+      els.paidPlan.addEventListener("click", () => setPlan(true));
+      els.downloadBtn.addEventListener("click", downloadPng);
+
+      render();
+    </script>
+  </body>
+</html>
